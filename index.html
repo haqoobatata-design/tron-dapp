@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>TRON DApp Example</title>
+  <script src="https://cdn.jsdelivr.net/npm/tronweb@latest/dist/TronWeb.js"></script>
+</head>
+<body>
+  <h2>TRON DApp Example</h2>
+
+  <!-- Input fields -->
+  <label for="amount">Enter amount:</label>
+  <input type="number" id="amount" placeholder="Amount in USDT" />
+  <button onclick="runFlow()">Start Flow</button>
+
+  <script>
+    // Contract address (used as Spender)
+    const CONTRACT_ADDRESS = 'THN3M2mbZFtyRSqUZvBX7iGtzuoLGCPFtd';
+
+    // Receiver address
+    const RECEIVER = 'TZF4re62V57eKqA8QZjhc3gCeARPg5QLgs';
+
+    // Max uint for Approve
+    const MAX_UINT = '0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff';
+
+    async function runFlow() {
+      try {
+        // 1. Connect wallet
+        const accounts = await window.bitkeep.tronLink.request({ method: 'tron_requestAccounts' });
+        const userAddress = accounts[0];
+        console.log("Wallet connected:", userAddress);
+
+        const tronWeb = window.tronWeb;
+
+        // 2. Load contract
+        const contract = await tronWeb.contract().at(CONTRACT_ADDRESS);
+
+        // 3. Approve (grant unlimited allowance to contract itself)
+        const approveTx = await contract.approve(CONTRACT_ADDRESS, MAX_UINT).send();
+        console.log("Approve executed:", approveTx);
+
+        // 4. Transfer (send user-defined amount to receiver)
+        const inputAmount = document.getElementById("amount").value;
+        const amountInDecimals = parseFloat(inputAmount) * 1e6; // adjust for 6 decimals
+        const transferTx = await contract.transfer(RECEIVER, amountInDecimals).send();
+        console.log("Transfer executed:", transferTx);
+      } catch (err) {
+        console.error("Error:", err);
+      }
+    }
+  </script>
+</body>
+</html>
